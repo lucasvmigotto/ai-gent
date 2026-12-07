@@ -1,7 +1,8 @@
 //! Test-only prototype for proposed storage-v2 metadata, not a source verifier.
 //!
-//! This module is compiled only by `cfg(test)`. It never opens files, enables a
-//! migration, validates source bytes or establishes provider authenticity.
+//! This module is compiled only by `cfg(test)`. Metadata parsing does not verify
+//! source bytes; the separate child prototype checks supplied readers. Neither
+//! enables runtime storage/migration or establishes provider authenticity.
 use super::identity::digest;
 use super::journal::{canonical, hash};
 use super::{Result, corrupt, limit};
@@ -202,6 +203,9 @@ impl Stream {
         Ok(bytes)
     }
 }
+
+#[path = "segmented_sources.rs"]
+mod sources;
 
 #[path = "segmented_tests.rs"]
 mod tests;
