@@ -597,12 +597,13 @@ mod tests {
         symlink("file", d.path().join("link")).unwrap();
         symlink(d.path(), d.path().join("dirlink")).unwrap();
         std::fs::create_dir(d.path().join("dir")).unwrap();
-        rustix::fs::mkfifoat(
-            rustix::fs::CWD,
-            d.path().join("fifo"),
-            rustix::fs::Mode::RUSR | rustix::fs::Mode::WUSR,
-        )
-        .unwrap();
+        assert!(
+            std::process::Command::new("mkfifo")
+                .arg(d.path().join("fifo"))
+                .status()
+                .unwrap()
+                .success()
+        );
         for name in ["link", "dirlink/file", "dir", "fifo"] {
             assert!(
                 read_bounded(d.path(), Path::new(name), 100).is_err(),

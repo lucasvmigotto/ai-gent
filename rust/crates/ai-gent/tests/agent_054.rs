@@ -146,3 +146,26 @@ fn local_sources_report_explicit_platform_capability_limit() {
             .contains("unsupported")
     );
 }
+
+#[cfg(any(unix, windows))]
+#[test]
+fn relative_root_accepts_an_absolute_source_below_it() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path().join("selected");
+    std::fs::create_dir(&root).unwrap();
+    let source = root.join("source");
+    std::fs::write(&source, "crate").unwrap();
+    let (code, value) = verify(
+        directory.path(),
+        &[
+            "--root",
+            "selected",
+            "--claim",
+            "`crate`",
+            "--source",
+            source.to_str().unwrap(),
+        ],
+    );
+    assert_eq!(code, 0, "{value}");
+    assert_eq!(value["data"]["outcome"], "all-terms-present");
+}

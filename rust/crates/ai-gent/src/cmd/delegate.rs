@@ -645,8 +645,15 @@ fn go(a: &DelegateArgs, json: bool) -> Result<Exit, Error> {
                 .root
                 .clone()
                 .map_or_else(std::env::current_dir, Ok)
-                .and_then(std::fs::canonicalize)
                 .map_err(|_| Error::Invalid("source root unavailable".into()))?;
+            // Keep the caller's absolute spelling (notably Windows short names).
+            let root = if root.is_absolute() {
+                root
+            } else {
+                std::env::current_dir()
+                    .map_err(|_| Error::Invalid("source root unavailable".into()))?
+                    .join(root)
+            };
             let text = match (claim, claim_file) {
                 (Some(c), _) => c.clone(),
                 (None, Some(f)) => {
