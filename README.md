@@ -158,6 +158,16 @@ Ask for what you want and the matching skill loads: "set up CI for this repo", "
 
 **Models.** Skills run on your session's model, with one exception: `devsecops:watch` runs on the small model (Haiku in Claude Code) in a context of its own, because following CI is triage, and hands any fix back to your session. `agents:orchestrate` routes its work the same way: a strong model plans and reviews, a fast one builds, a small one searches. Both use one table, `shared/agent-roles.md`, which also says how each other agent gets the same: opencode commands as subtasks (`setup.sh` writes them, on `AI_GENT_OPENCODE_MODEL_SMALL` when you set it), and custom agents or subagents in Codex, Cursor, Antigravity, Copilot and Kiro.
 
+`ai-gent delegate verify-sources` reports lexical term matches with a separate
+`not-assessed` semantic status. Exit 0 means all terms occur, including in a
+negated statement; it does not certify support or task acceptance. Reports are
+versioned and retain source digests. Unix local-file containment is tested. The
+Windows handle-based adapter is implemented and cross-compiles; native Windows
+qualification is still pending.
+Other unsupported hosts report their limitation explicitly. Prefer root-relative
+local sources; absolute source paths must share the selected root's spelling.
+Equivalent paths through aliases are reported unavailable.
+
 ## Contents
 
 **Product pipeline**

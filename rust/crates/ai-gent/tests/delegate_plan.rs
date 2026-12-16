@@ -183,8 +183,9 @@ fn no_allowed_agent_keeps_everything_with_claude_and_a_bad_list_is_refused() {
     assert_eq!(v["data"]["tracks"].as_array().unwrap().len(), 1);
 }
 
+#[cfg(any(unix, windows))]
 #[test]
-fn verify_sources_confirms_flags_and_reports_what_cannot_be_read() {
+fn verify_sources_reports_lexical_matches_and_unavailable_sources() {
     let d = tempfile::tempdir().unwrap();
     let a = d.path().join("advisory.md");
     std::fs::write(
@@ -205,7 +206,7 @@ fn verify_sources_confirms_flags_and_reports_what_cannot_be_read() {
         ],
     );
     assert_eq!(code, 0, "{v}");
-    assert_eq!(v["data"]["outcome"], "confirmed");
+    assert_eq!(v["data"]["outcome"], "all-terms-present");
     let (code, v) = run(
         d.path(),
         None,
@@ -218,7 +219,7 @@ fn verify_sources_confirms_flags_and_reports_what_cannot_be_read() {
         ],
     );
     assert_eq!(code, 4, "{v}");
-    assert_eq!(v["data"]["outcome"], "partial");
+    assert_eq!(v["data"]["outcome"], "some-terms-present");
     let (code, v) = run(
         d.path(),
         None,
@@ -231,7 +232,7 @@ fn verify_sources_confirms_flags_and_reports_what_cannot_be_read() {
         ],
     );
     assert_eq!(code, 4);
-    assert_eq!(v["data"]["outcome"], "unfetched");
+    assert_eq!(v["data"]["outcome"], "unavailable");
 }
 
 #[test]
@@ -268,5 +269,5 @@ fn verify_sources_fetches_a_url_through_curl() {
     );
     h.join().unwrap();
     assert_eq!(code, 0, "{v}");
-    assert_eq!(v["data"]["outcome"], "confirmed");
+    assert_eq!(v["data"]["outcome"], "all-terms-present");
 }

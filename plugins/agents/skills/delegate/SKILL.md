@@ -122,9 +122,12 @@ delegate log` prints the delegation log (`.ai-gent/delegation.log`).
   classifies each task, assigns a worker and admits tracks against the cap and
   the disk floor. Input `[{id, kind, paths, needs, depends}]`; JSON out.
 - `ai-gent delegate verify-sources --claim <text>|--claim-file <f>
-  --source <url|path>...` re-fetches the cited sources and compares the
-  claim's checkable terms; exit 4 unless confirmed. Run it on any research
-  claim that decides a verdict.
+  --source <url|path>...` compares the claim's checkable terms against bounded
+  sources. Exit 0 means all terms are present; exit 4 covers other lexical
+  outcomes, including an unavailable result.
+  JSON v1 reports lexical evidence separately from semantic assessment. A
+  lexical match does not establish support or task acceptance; inspect the
+  source context and obtain a separate assessment.
 - The Claude-profile adapter: `--agent claude` on `detect`, `ready`,
   `preflight`, `run`, `status`, `stop`, `result`. It needs
   `AI_GENT_CLAUDE_CONFIG_DIR` (a separate profile; never the current one).
