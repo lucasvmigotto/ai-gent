@@ -167,3 +167,6 @@ pub fn import(root: &Path, input: &[u8], dry_run: bool) -> Result<Value> {
 
 #[cfg(all(test, unix))]
 mod process_crash_tests;
+
+#[cfg(test)]
+mod projection_index;

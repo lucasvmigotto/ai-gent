@@ -16,7 +16,7 @@ Ingestion PR [#463](https://github.com/lucasvmigotto/ai-gent/pull/463) merged in
 
 ```sh
 git fetch origin
-git switch -c feat/usage-segment-sources --track origin/feat/usage-segment-sources
+git switch -c feat/usage-projection --track origin/feat/usage-projection
 python3 docs/product/agent-parity-plan/validate_plan.py
 ```
 
@@ -66,3 +66,8 @@ Segmented metadata continuation: `feat/usage-segment-view` contains a cfg(test)-
 
 
 Source-byte continuation — 2026-12-07: `feat/usage-segment-sources`, based on published metadata prototype `cf023f1`, adds bounded injected-reader source verification and literal cross-segment receipt-prefix hashing. See `specs/046-task-usage-ledger/evidence/segment-source-prototype.md` for checks and scope. Runtime v2 remains disabled. Next implement filesystem-safe object inventory/opening and typed semantic replay, and resolve manifest retention, exact disk-backed reduction and contention before migration/write enablement. Keep whole-feature US3/convergence/QA flags open. Independent review and all 32 focused tests passed, as did pinned lint/format and the controlled full repository check with a private TMPDIR on 2026-12-07. An earlier full run failed only the unchanged publisher fixture; its cause remains unknown and is retained in the evidence as an open reliability investigation. No test assertions or publisher scripts were changed, no waiver applied and no new PR/merge performed. The root QA branch and untracked files were left untouched.
+
+
+## Disk-index continuation — 2026-12-16
+
+`feat/usage-projection` is a separate continuation of `0f7f0eb` containing the generic cfg(test)-only exact disk-index primitive. See `specs/046-task-usage-ledger/evidence/projection-index-prototype.md`. It is independently reviewed with eight passing focused tests and pinned lint; its full uninstrumented repository gate passed on 2026-12-16 with a private TMPDIR. No new PR/merge or complete reducer qualification is claimed. It does not include the parallel file-loader or lexical command cards. Integrate branches through reviewed develop PRs, then combine the primitives with typed replay before enabling any segmented writer.
