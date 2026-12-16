@@ -1,6 +1,6 @@
 # Implementation roadmap
 
-046 is In progress (registration slice); other features are Planned. The program contains 27 stories, 81 functional requirements and 198 implementation tasks. No estimates of actual token use are invented. Numbering reserves 046–054 from the fetched develop baseline; recheck remote numbering before the first build branch because another agent may add specs.
+046 is In progress (registration/ingestion complete, US3 storage qualification ongoing); other features remain Planned until their recorded implementation evidence lands. The program contains 27 stories, 81 functional requirements and 198 implementation tasks. No estimates of actual token use are invented. Numbering reserves 046–054 from the fetched develop baseline; recheck remote numbering before the first build branch because another agent may add specs.
 
 ```mermaid
 flowchart TD
@@ -81,3 +81,8 @@ Feature/story titles and dependency relationships in program.json are ready for 
 ## Acyclic completion integration
 
 048 consumes a completion-evidence port but does not build the 050 verifier. Before 050, dependency-free registered execution works and strict dependent readiness remains capability_missing; fixture implementations are not production approval. 054 similarly reports missing verifier as unverified. This avoids a hidden 048↔050 build dependency and preserves the single acceptance authority.
+
+
+## Execution clarification — 2026-12-16
+
+The full 054 feature retains its dependency on 046 in `program.json` and `tasks.md`. Only its existing read-only lexical source-check correction (US1) can be implemented alongside ledger work, because it consumes no ledger/acceptance state. Inventory and receipt/probe integration remain dependent on 046 and the 050 verifier port. “Independent” in the wave table means this narrowly bounded source-check slice, not a claim that the whole feature is dependency-free.

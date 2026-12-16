@@ -1,6 +1,6 @@
 # Remote implementation handoff
 
-**Current integration — 2026-11-25:** PR [#464](https://github.com/lucasvmigotto/ai-gent/pull/464) merged the six recovery/transfer/performance/fixture/reader commits into `develop` at `67cd7e3f3ccd80e3ef32142e0bdb522febe559e7`. Exact-head CI passed all six Rust targets, packaging, repository checks and docs verification/e2e; no waiver or self-approval. The latest continuation is `feat/usage-segment-sources`, a test-only metadata/source-byte prototype described below. Earlier branch/gate records are historical.
+**Current integration — 2026-11-25:** PR [#464](https://github.com/lucasvmigotto/ai-gent/pull/464) merged the six recovery/transfer/performance/fixture/reader commits into `develop` at `67cd7e3f3ccd80e3ef32142e0bdb522febe559e7`. Exact-head CI passed all six Rust targets, packaging, repository checks and docs verification/e2e; no waiver or self-approval. The current storage continuation is `feat/usage-segment-files`, adding test-only anchored Unix file loading and reviewed proposed storage decisions. The parallel lexical and disk-index cards are tracked separately; no feature is marked complete from these prototypes. Earlier branch/gate records are historical.
 
 Prepared 2026-11-17. Planning branch: `docs/codex-parity-plan`, base `origin/develop` at 0a61fc4546491d6696fa46a1f2595958f4903ed0. Canonical remote: https://github.com/lucasvmigotto/ai-gent. Publication and exact plan commit are reported by the producing session; verify with `git ls-remote --heads origin docs/codex-parity-plan` rather than trusting a self-referential commit hash inside this file.
 
@@ -16,7 +16,7 @@ Ingestion PR [#463](https://github.com/lucasvmigotto/ai-gent/pull/463) merged in
 
 ```sh
 git fetch origin
-git switch -c feat/usage-segment-sources --track origin/feat/usage-segment-sources
+git switch -c feat/usage-segment-files --track origin/feat/usage-segment-files
 python3 docs/product/agent-parity-plan/validate_plan.py
 ```
 
@@ -66,3 +66,12 @@ Segmented metadata continuation: `feat/usage-segment-view` contains a cfg(test)-
 
 
 Source-byte continuation — 2026-12-07: `feat/usage-segment-sources`, based on published metadata prototype `cf023f1`, adds bounded injected-reader source verification and literal cross-segment receipt-prefix hashing. See `specs/046-task-usage-ledger/evidence/segment-source-prototype.md` for checks and scope. Runtime v2 remains disabled. Next implement filesystem-safe object inventory/opening and typed semantic replay, and resolve manifest retention, exact disk-backed reduction and contention before migration/write enablement. Keep whole-feature US3/convergence/QA flags open. Independent review and all 32 focused tests passed, as did pinned lint/format and the controlled full repository check with a private TMPDIR on 2026-12-07. An earlier full run failed only the unchanged publisher fixture; its cause remains unknown and is retained in the evidence as an open reliability investigation. No test assertions or publisher scripts were changed, no waiver applied and no new PR/merge performed. The root QA branch and untracked files were left untouched.
+
+
+## Remaining-program execution — 2026-12-16
+
+The owner authorized completing the remaining 046–054 program. `feat/usage-segment-files` continues published `0f7f0eb` with a Unix test-only descriptor-relative loader. Independent review ran 36 prototype tests and pinned lint/format successfully. See `specs/046-task-usage-ledger/evidence/segment-files-prototype.md`. The proposed retention contract is explicitly amended after architecture review; `evidence/storage-decisions.md` selects bounded retention and an exact disposable external-sort index, without enabling writers or pruning.
+
+Parallel reservations: `feat/evidence-lexical` owns the existing delegate source verifier and its CLI/tests; `feat/usage-projection` owns the bounded generic index primitive. These are separate branches with independent review and full gates before publication/integration. The full 054 feature remains dependent on ledger/acceptance state; only the read-only lexical correction is independent. No 047–053 capability, paid eval, billing reconciliation, 100k/16-writer result or completed task flag is inferred.
+
+The file-loading card passed its full uninstrumented repository gate on 2026-12-16 with a private TMPDIR; its evidence records scope and remaining qualification gaps. It is published as `feat/usage-segment-files`; no new PR/merge is claimed. The root QA checkout, private checkpoint and untracked issue.md are preserved. Never depend on ignored office worktrees; fetch the published branches and verify their tips.

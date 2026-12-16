@@ -207,5 +207,9 @@ impl Stream {
 #[path = "segmented_sources.rs"]
 mod sources;
 
+#[cfg(unix)]
+#[path = "segmented_files.rs"]
+mod files;
+
 #[path = "segmented_tests.rs"]
 mod tests;

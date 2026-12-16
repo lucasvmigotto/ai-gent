@@ -14,9 +14,9 @@ use uuid::Uuid;
 const MAX_CLAIMS: usize = 4096;
 const BUFFER: usize = 64 * 1024;
 
-struct PrefixClaim {
-    sequence: u64,
-    raw_sha256: String,
+pub(super) struct PrefixClaim {
+    pub(super) sequence: u64,
+    pub(super) raw_sha256: String,
 }
 
 #[derive(Deserialize)]
@@ -32,7 +32,7 @@ struct Envelope {
 /// Verify supplied object bytes and prefix claims only, returning no partial success.
 /// Metadata is checked before readers are opened. Neither a successful byte check
 /// nor an injected reader proves filesystem safety, migration provenance or usage truth.
-fn verify_source_bytes<R: Read>(
+pub(super) fn verify_source_bytes<R: Read>(
     head: &[u8],
     manifest: &[u8],
     repository_id: Uuid,
