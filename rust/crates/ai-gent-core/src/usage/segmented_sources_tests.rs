@@ -430,3 +430,16 @@ fn invalid_second_stream_claims_prevent_opening_either_stream() {
     assert_eq!(error.code, "evidence_corrupt");
     assert_eq!(opened.get(), 0);
 }
+
+#[test]
+fn typed_replay_rejects_hash_valid_generic_payload() {
+    let fixture = Fixture::new();
+    fixture.verify(&[], &[]).unwrap();
+    let (head, manifest) = fixture.wire();
+    assert!(
+        super::super::replay::replay(&head, &manifest, id(1), &[], &[], |key| {
+            Ok(Cursor::new(fixture.objects[&key].clone()))
+        })
+        .is_err()
+    );
+}

@@ -16,7 +16,7 @@ Ingestion PR [#463](https://github.com/lucasvmigotto/ai-gent/pull/463) merged in
 
 ```sh
 git fetch origin
-git switch -c feat/usage-segment-sources --track origin/feat/usage-segment-sources
+git switch -c feat/usage-segment-replay --track origin/feat/usage-segment-replay
 python3 docs/product/agent-parity-plan/validate_plan.py
 ```
 
@@ -66,3 +66,8 @@ Segmented metadata continuation: `feat/usage-segment-view` contains a cfg(test)-
 
 
 Source-byte continuation — 2026-12-07: `feat/usage-segment-sources`, based on published metadata prototype `cf023f1`, adds bounded injected-reader source verification and literal cross-segment receipt-prefix hashing. See `specs/046-task-usage-ledger/evidence/segment-source-prototype.md` for checks and scope. Runtime v2 remains disabled. Next implement filesystem-safe object inventory/opening and typed semantic replay, and resolve manifest retention, exact disk-backed reduction and contention before migration/write enablement. Keep whole-feature US3/convergence/QA flags open. Independent review and all 32 focused tests passed, as did pinned lint/format and the controlled full repository check with a private TMPDIR on 2026-12-07. An earlier full run failed only the unchanged publisher fixture; its cause remains unknown and is retained in the evidence as an open reliability investigation. No test assertions or publisher scripts were changed, no waiver applied and no new PR/merge performed. The root QA branch and untracked files were left untouched.
+
+
+## Typed replay continuation — 2026-12-16
+
+`feat/usage-segment-replay` continues `0f7f0eb` with a test-only bridge from verified frame bytes to the existing typed registration/observation validators. See `specs/046-task-usage-ledger/evidence/segment-replay-prototype.md`. Independent review and 69 usage tests passed (one subprocess fixture directly ignored). The full uninstrumented repository gate passed on 2026-12-16 with a private TMPDIR. Fetch the published branch before resuming; no remote CI or merge is claimed. Runtime v2, complete memory bounds and imported/recovery namespace proof remain pending. Reconcile with `feat/usage-segment-files` and `feat/usage-projection` through reviewed integration; no branch alone includes all parallel work.

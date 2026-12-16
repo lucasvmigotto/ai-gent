@@ -209,3 +209,6 @@ mod sources;
 
 #[path = "segmented_tests.rs"]
 mod tests;
+
+#[path = "segmented_replay.rs"]
+mod replay;

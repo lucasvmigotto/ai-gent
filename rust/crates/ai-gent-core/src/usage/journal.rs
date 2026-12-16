@@ -344,24 +344,28 @@ fn decode_reader(reader: impl BufRead, max: u64) -> Result<Ledger> {
     let mut state = Ledger::default();
     let mut frames = super::frames::Frames::with_limit(reader, max);
     while let Some(line) = frames.next()? {
-        let frame: Frame = serde_json::from_slice(line).map_err(|_| corrupt())?;
-        if frame.schema_version != 1 || frame.sequence != state.sequence + 1 {
-            return Err(corrupt());
-        }
-        let payload = canonical(&frame.payload)?;
-        if payload.len() != frame.payload_bytes || hash(&payload) != frame.checksum {
-            return Err(corrupt());
-        }
-        let Entry { request, result } = frame.payload;
-        request.validate(request.name()).map_err(|_| corrupt())?;
-        if state.requests.contains_key(&request.request_id) {
-            return Err(corrupt());
-        }
-        state
-            .apply(&request, &result.task_fingerprint, Some(&result))
-            .map_err(|_| corrupt())?;
+        apply_frame(&mut state, line)?;
     }
     Ok(state)
+}
+pub(super) fn apply_frame(state: &mut Ledger, line: &[u8]) -> Result<()> {
+    let frame: Frame = serde_json::from_slice(line).map_err(|_| corrupt())?;
+    if frame.schema_version != 1 || frame.sequence != state.sequence + 1 {
+        return Err(corrupt());
+    }
+    let payload = canonical(&frame.payload)?;
+    if payload.len() != frame.payload_bytes || hash(&payload) != frame.checksum {
+        return Err(corrupt());
+    }
+    let Entry { request, result } = frame.payload;
+    request.validate(request.name()).map_err(|_| corrupt())?;
+    if state.requests.contains_key(&request.request_id) {
+        return Err(corrupt());
+    }
+    state
+        .apply(&request, &result.task_fingerprint, Some(&result))
+        .map_err(|_| corrupt())?;
+    Ok(())
 }
 pub(super) fn execute(root: &Path, request: &Request) -> Result<Run> {
     let store = Store::open(root, true)?;

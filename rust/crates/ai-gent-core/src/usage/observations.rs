@@ -59,32 +59,47 @@ fn decode_reader(
     let mut ids = BTreeSet::new();
     let mut frames = super::frames::Frames::with_limit(reader, max);
     while let Some(line) = frames.next()? {
-        let frame: Frame = serde_json::from_slice(line).map_err(|_| corrupt())?;
-        if frame.schema_version != 1 || frame.sequence != records.len() as u64 + 1 {
-            return Err(corrupt());
-        }
-        let canonical = canonical(&frame.payload)?;
-        if canonical.len() != frame.payload_bytes || hash(&canonical) != frame.checksum {
-            return Err(corrupt());
-        }
-        let request = frame.payload;
-        if request.schema_version != 1
-            || request.operation != "ingest"
-            || request.request_id.is_nil()
-            || !ids.insert(request.request_id)
-            || registration.requests.contains_key(&request.request_id)
-        {
-            return Err(corrupt());
-        }
-        request.payload.normalize().map_err(|_| corrupt())?;
-        request
-            .payload
-            .bind(registration, request.repository_id)
-            .map_err(|_| corrupt())?;
-        records.push(request);
+        apply_frame(&mut records, &mut ids, registration, line)?;
     }
     summarize(&events(&records)).map_err(|_| corrupt())?;
     Ok(records)
+}
+
+pub(super) fn apply_frame(
+    records: &mut Vec<IngestRequest>,
+    ids: &mut BTreeSet<Uuid>,
+    registration: &Ledger,
+    line: &[u8],
+) -> Result<()> {
+    let frame: Frame = serde_json::from_slice(line).map_err(|_| corrupt())?;
+    if frame.schema_version != 1 || frame.sequence != records.len() as u64 + 1 {
+        return Err(corrupt());
+    }
+    let canonical = canonical(&frame.payload)?;
+    if canonical.len() != frame.payload_bytes || hash(&canonical) != frame.checksum {
+        return Err(corrupt());
+    }
+    let request = frame.payload;
+    if request.schema_version != 1
+        || request.operation != "ingest"
+        || request.request_id.is_nil()
+        || !ids.insert(request.request_id)
+        || registration.requests.contains_key(&request.request_id)
+    {
+        return Err(corrupt());
+    }
+    request.payload.normalize().map_err(|_| corrupt())?;
+    request
+        .payload
+        .bind(registration, request.repository_id)
+        .map_err(|_| corrupt())?;
+    records.push(request);
+    Ok(())
+}
+#[cfg(test)]
+pub(super) fn validate_records(records: &[IngestRequest]) -> Result<()> {
+    summarize(&events(records)).map_err(|_| corrupt())?;
+    Ok(())
 }
 
 fn events(records: &[IngestRequest]) -> Vec<Observation> {

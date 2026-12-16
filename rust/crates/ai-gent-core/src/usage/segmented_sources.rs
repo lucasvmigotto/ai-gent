@@ -14,7 +14,7 @@ use uuid::Uuid;
 const MAX_CLAIMS: usize = 4096;
 const BUFFER: usize = 64 * 1024;
 
-struct PrefixClaim {
+pub(super) struct PrefixClaim {
     sequence: u64,
     raw_sha256: String,
 }
@@ -40,6 +40,26 @@ fn verify_source_bytes<R: Read>(
     observation_claims: &[PrefixClaim],
     mut open: impl FnMut(Uuid) -> io::Result<R>,
 ) -> Result<()> {
+    visit_source_bytes(
+        head,
+        manifest,
+        repository_id,
+        registration_claims,
+        observation_claims,
+        &mut open,
+        |_, _| Ok(()),
+    )
+}
+
+pub(super) fn visit_source_bytes<R: Read>(
+    head: &[u8],
+    manifest: &[u8],
+    repository_id: Uuid,
+    registration_claims: &[PrefixClaim],
+    observation_claims: &[PrefixClaim],
+    mut open: impl FnMut(Uuid) -> io::Result<R>,
+    mut visit: impl FnMut(bool, &[u8]) -> Result<()>,
+) -> Result<()> {
     let manifest = parse_metadata(head, manifest, repository_id)?;
     if registration_claims.len() > MAX_CLAIMS || observation_claims.len() > MAX_CLAIMS {
         return Err(limit());
@@ -47,8 +67,18 @@ fn verify_source_bytes<R: Read>(
     // Validate both claim inventories before reading any source; the maps are bounded.
     let registrations = claims(registration_claims, manifest.streams.registrations.sequence)?;
     let observations = claims(observation_claims, manifest.streams.observations.sequence)?;
-    verify_stream(&manifest.streams.registrations, registrations, &mut open)?;
-    verify_stream(&manifest.streams.observations, observations, &mut open)
+    verify_stream(
+        &manifest.streams.registrations,
+        registrations,
+        &mut open,
+        &mut |line| visit(true, line),
+    )?;
+    verify_stream(
+        &manifest.streams.observations,
+        observations,
+        &mut open,
+        &mut |line| visit(false, line),
+    )
 }
 
 fn claims(input: &[PrefixClaim], last: u64) -> Result<BTreeMap<u64, String>> {
@@ -91,6 +121,7 @@ fn verify_stream<R: Read>(
     stream: &Stream,
     claims: BTreeMap<u64, String>,
     open: &mut impl FnMut(Uuid) -> io::Result<R>,
+    visit: &mut impl FnMut(&[u8]) -> Result<()>,
 ) -> Result<()> {
     let mut check = StreamCheck {
         sequence: 0,
@@ -108,6 +139,7 @@ fn verify_stream<R: Read>(
                 raw_sha256: &object.raw_sha256,
             },
             open,
+            visit,
         )?;
     }
     let active = &stream.active;
@@ -125,6 +157,7 @@ fn verify_stream<R: Read>(
             raw_sha256: &active.committed_raw_sha256,
         },
         open,
+        visit,
     )?;
     if check.sequence != stream.sequence || !check.claims.is_empty() {
         return Err(corrupt());
@@ -137,6 +170,7 @@ impl StreamCheck {
         &mut self,
         object: Object<'_>,
         open: &mut impl FnMut(Uuid) -> io::Result<R>,
+        visit: &mut impl FnMut(&[u8]) -> Result<()>,
     ) -> Result<()> {
         if object.first != self.sequence.checked_add(1).ok_or_else(corrupt)? {
             return Err(corrupt());
@@ -167,6 +201,7 @@ impl StreamCheck {
             if payload.len() != frame.payload_bytes || hash(&payload) != frame.checksum {
                 return Err(corrupt());
             }
+            visit(line)?;
             // Hash literal serialization and its newline, never a reserialized frame
             // or a concatenation of object digest strings.
             raw.update(line);
