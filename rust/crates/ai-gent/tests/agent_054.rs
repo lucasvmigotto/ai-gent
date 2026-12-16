@@ -151,7 +151,9 @@ fn local_sources_report_explicit_platform_capability_limit() {
 #[test]
 fn relative_root_accepts_an_absolute_source_below_it() {
     let directory = tempfile::tempdir().unwrap();
-    let root = directory.path().join("selected");
+    // Match the physical cwd the child observes, including macOS /private/var.
+    let physical = std::fs::canonicalize(directory.path()).unwrap();
+    let root = physical.join("selected");
     std::fs::create_dir(&root).unwrap();
     let source = root.join("source");
     std::fs::write(&source, "crate").unwrap();
@@ -168,4 +170,31 @@ fn relative_root_accepts_an_absolute_source_below_it() {
     );
     assert_eq!(code, 0, "{value}");
     assert_eq!(value["data"]["outcome"], "all-terms-present");
+}
+
+#[cfg(unix)]
+#[test]
+fn absolute_source_aliases_are_explicitly_unavailable() {
+    let directory = tempfile::tempdir().unwrap();
+    let physical = std::fs::canonicalize(directory.path()).unwrap();
+    let root = physical.join("selected");
+    std::fs::create_dir(&root).unwrap();
+    std::fs::write(root.join("source"), "crate").unwrap();
+    let alias = directory.path().join("alias");
+    std::os::unix::fs::symlink(&physical, &alias).unwrap();
+    let source = alias.join("selected/source");
+    let (code, value) = verify(
+        &alias,
+        &[
+            "--root",
+            "selected",
+            "--claim",
+            "`crate`",
+            "--source",
+            source.to_str().unwrap(),
+        ],
+    );
+    assert_eq!(code, 4, "{value}");
+    assert_eq!(value["data"]["outcome"], "unavailable");
+    assert!(value["data"]["sources"][0]["digest"].is_null());
 }

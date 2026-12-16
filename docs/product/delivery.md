@@ -117,7 +117,7 @@ Stated as facts from the repository, not as a plan:
 - `Docs CI` `verify` and `e2e` do not run on a push to `main` that touches nothing under the path filters, and `deploy` depends on `release` succeeding: a release failure leaves the site on its previous version.
 - Required checks, tag protection and the `ai-gent-docs` environment's protection rules are repository settings with no file in the repository, so they are unverified here.
 - The back-merge into `dev` is refused by design and left to the owner on every release.
-- Pipeline duration is not recorded; the job timeouts (10 minutes for `check` and `release`, 20 for the docs jobs, 60 for engines) are the only bounds in the files.
+- PR #467 repository checks twice exhausted the ten-minute job limit during Rust tests after installer checks, formatting and Clippy passed (runs 49886414274 and 49892866635, 2026-12-16). The `check` job now has a twenty-minute bound for the full cold-cache gate, without skipping tests; release retains ten minutes, docs jobs twenty and engines sixty. Successful end-to-end duration remains to be measured on the corrected head.
 - Monitoring, alerting and SLOs: none; there is no service. The signals are CI status, failure issues and the weekly live-site smoke.
 
 ## Sources

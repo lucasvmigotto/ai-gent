@@ -12,7 +12,8 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    # Two PR #467 cold-cache runs reached Rust tests but exhausted ten minutes.
+    timeout-minutes: 20
     concurrency:
       # github.workflow is the caller's name when release.yml calls this
       group: check-${{ github.workflow }}-${{ github.ref }}

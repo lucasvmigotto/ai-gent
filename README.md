@@ -164,7 +164,9 @@ negated statement; it does not certify support or task acceptance. Reports are
 versioned and retain source digests. Unix local-file containment is tested. The
 Windows handle-based adapter is implemented and cross-compiles; native Windows
 qualification is still pending.
-Other unsupported hosts report their limitation explicitly.
+Other unsupported hosts report their limitation explicitly. Prefer root-relative
+local sources; absolute source paths must share the selected root's spelling.
+Equivalent paths through aliases are reported unavailable.
 
 ## Contents
 
