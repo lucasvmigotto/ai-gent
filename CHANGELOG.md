@@ -6,6 +6,8 @@ changes.
 
 ## Unreleased
 
+- **Lexical source evidence:** `delegate verify-sources` now emits versioned lexical outcomes, source digests and retrieval times with a separate unassessed semantic status. Bounded reads reject oversize/binary input; local containment uses directory handles on Unix and Windows (Windows native qualification pending). Historical unversioned `confirmed` output must be rerun and is never semantic certification.
+
 - **Bounded ledger frame reads:** registration and observation loads decode one bounded raw frame at a time while preserving v1 size, newline and validation behavior. Decoded history still remains in memory; storage-v2 and full-scale qualification remain pending.
 
 - **Ledger replay performance:** indexed contribution membership and cached normalized quality preserve ordering/counters while removing redundant scans. Receipt verification hashes covered journal bytes once across sorted/coalesced cutoffs without rewriting receipts. A matched 30k-event debug diagnostic improved from 17.18 s to 9.30 s; the reference 100k/16-writer target remains unqualified.

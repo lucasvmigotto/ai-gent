@@ -240,7 +240,7 @@ enum Action {
         #[arg(long)]
         min_free_gb: Option<f64>,
     },
-    /// Re-fetch the sources a claim cites and compare its checkable terms; exit 4 unless confirmed.
+    /// Compare lexical terms in bounded sources; exit 0 only when all terms appear, without semantic assessment.
     VerifySources {
         /// The claim text.
         #[arg(
@@ -641,14 +641,22 @@ fn go(a: &DelegateArgs, json: bool) -> Result<Exit, Error> {
             claim_file,
             sources,
         } => {
+            let root = a
+                .root
+                .clone()
+                .map_or_else(std::env::current_dir, Ok)
+                .and_then(std::fs::canonicalize)
+                .map_err(|_| Error::Invalid("source root unavailable".into()))?;
             let text = match (claim, claim_file) {
                 (Some(c), _) => c.clone(),
-                (None, Some(f)) => read(f)?,
+                (None, Some(f)) => {
+                    sources::read_bounded(&root, f, 1024 * 1024).map_err(Error::Invalid)?
+                }
                 (None, None) => return Err(Error::Invalid("give --claim or --claim-file".into())),
             };
-            let r = sources::verify(&text, sources)?;
+            let r = sources::verify_at(&root, &text, sources)?;
             emit(&r, json);
-            Ok(if r.outcome == sources::Outcome::Confirmed {
+            Ok(if r.outcome == sources::Outcome::AllTermsPresent {
                 Exit::Success
             } else {
                 Exit::Refused
